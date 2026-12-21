@@ -33,12 +33,14 @@
     contas: 'Comparar',
     salvas: 'Salvas',
   };
+  const hasAdvisor = /^55\d{10,11}$/.test(canais.consultora);
+  $('#help').hidden = !hasAdvisor;
   const shortcuts = {
     vitrine: 'Tendências',
     album: 'Álbum',
     guia: '10 peças',
     grupos: 'Ofertas',
-    consultoria: 'Consultoria',
+    consultoria: hasAdvisor ? 'Consultoria' : 'Orçamento',
   };
   const esc = (t) =>
     String(t)
@@ -234,7 +236,7 @@
       search('', true) +
       '</section><div class="tools">' +
       Object.entries(shortcuts)
-        .map(([k, n]) => '<a href="#' + k + '">' + icon(k) + n + '</a>')
+        .map(([k, n]) => '<a href="#' + k + '">' + icon(k === 'consultoria' && !hasAdvisor ? 'contas' : k) + n + '</a>')
         .join('') +
       '</div><div class="head"><h2>Achados até R$ 20</h2><button type="button" class="link" data-budgetlist>Ver seleção ' +
       icon('arrow') +
@@ -865,7 +867,9 @@
     return (
       top(
         'Planeje seu pedido',
-        'Confira quantas peças cabem no orçamento e leve a conta para uma consultora. Os valores iniciais são um exemplo.',
+        hasAdvisor
+          ? 'Confira quantas peças cabem no orçamento e leve a conta para uma consultora. Os valores iniciais são um exemplo.'
+          : 'Confira quantas peças cabem no orçamento. Os valores iniciais são um exemplo.',
       ) +
       '<div class="split"><div class="box"><h3>Orçamento de compra</h3>' +
       fields(
@@ -882,7 +886,7 @@
       ) +
       '<label>Categoria<select id="topic">' +
       opts(tags, 'Vestidos') +
-      '</select></label><div id="plan" class="result" aria-live="polite"></div></div><div class="box"><h3>Peça orientação</h3><p id="advisor"></p><div id="recommend"></div></div></div><p class="notice">Esta conta é automática. Quando o mínimo da marca for em reais, confirme se o valor dos produtos, sem frete, atinge o pedido exigido.</p>'
+      '</select></label><div id="plan" class="result" aria-live="polite"></div></div><div class="box"><h3>' + (hasAdvisor ? 'Peça orientação' : 'Consulte a marca') + '</h3><p id="advisor"></p><div id="recommend"></div></div></div><p class="notice">Esta conta é automática. Quando o mínimo da marca for em reais, confirme se o valor dos produtos, sem frete, atinge o pedido exigido.</p>'
     );
   }
   function planner() {
@@ -924,10 +928,10 @@
       ' de frete. O mínimo informado é de ' +
       m +
       ' peças. Quais modelos e tamanhos você recomenda?';
-    const direct = /^55\d{10,11}$/.test(canais.consultora);
+    const direct = hasAdvisor;
     $('#advisor').textContent = direct
       ? 'Envie seu plano à consultora do Direto da Confecção.'
-      : 'Use esta mensagem com o atendimento comercial das marcas. A consultoria própria ainda não está disponível.';
+      : 'Use esta mensagem com o atendimento comercial das marcas.';
     const options = fabricas
       .filter((x) => x.tags.includes(cat))
       .sort((a, z) => Number(!a.wa) - Number(!z.wa));
