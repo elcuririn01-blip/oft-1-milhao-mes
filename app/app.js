@@ -228,7 +228,7 @@
     a.map((x) => '<option ' + (v === x ? 'selected' : '') + '>' + esc(x) + '</option>').join('');
   function home() {
     return (
-      '<section class="hero"><img src="arara.webp" alt=""><h1>Encontre sua<br>confecção</h1><p>' +
+      '<section class="hero"><img src="/app/arara.webp" alt=""><h1>Encontre sua<br>confecção</h1><p>' +
       fabricas.length +
       ' marcas e confecções no atacado</p>' +
       search('', true) +
@@ -534,7 +534,7 @@
       'Uma regata clara destaca o corte da pantalona. Verifique a procura por comprimentos diferentes.',
     ],
   ];
-  const asset = (i) => (items[i][1] === 'calca' ? 'calca.webp' : '../assets/' + items[i][1] + '.webp');
+  const asset = (i) => (items[i][1] === 'calca' ? '/app/calca.webp' : '../assets/' + items[i][1] + '.webp');
   function photos(ids, home = false) {
     return (
       '<div class="photos ' +
