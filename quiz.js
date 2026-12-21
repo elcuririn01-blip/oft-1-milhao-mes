@@ -175,13 +175,10 @@ const faq = [
   ['O frete está incluído?', 'Cada fábrica define o valor do envio. Pergunte se há kits ou quantidades com frete grátis.'],
   ['Preciso de CNPJ ou de um pedido mínimo?', 'Depende da fábrica. Antes de pedir, confirme se ela vende para CPF e se aceita peças avulsas ou exige um lote.']
 ];
-function checkoutPreview(answers) {
+function checkoutUnavailable() {
   return `<dialog aria-labelledby="titulo-pedido"><form method="dialog">
-    <span class="label">Prévia do checkout</span>
     <h2 id="titulo-pedido">${safety(oferta.nome)}</h2>
-    <p>${profileFor(answers).nome} · Lista e cinco bônus</p>${price()}
-    <fieldset><legend>Adicionais opcionais</legend>${oferta.adicionais.map(item => `<label><input type="checkbox"><span>${safety(item.nome)}</span><b>R$ ${safety(item.preco)}</b></label>`).join('')}</fieldset>
-    <p class="notice">Simulação sem cobrança. O checkout ainda não está conectado.</p>
+    <p>As vendas ainda não estão abertas.</p>
     <button class="cta" type="submit">Voltar à oferta</button>
   </form></dialog>`;
 }
@@ -190,12 +187,11 @@ function sales(answers) {
   const buy = (stripe=true) => `<div class="purchase">
     <button type="button" data-buy class="cta">Quero minha lista de fábricas ✅</button>
     ${stripe?`<p>${oferta.garantiaDias} dias de garantia · Acesso pelo WhatsApp</p>`:''}</div>`;
-  const catalog = `<div class="kit" aria-label="Prévia da lista e do catálogo digital">
+  const catalog = `<div class="kit" aria-label="Lista e catálogo digital">
     <div class="guide">${photo('oficina','')}<b>Lista Direto<br>da Confecção</b><span>Guia de fábricas</span></div>
     <div class="phone"><b>Escolha o modelo</b>${gallery([1,3,4,5,6,7])}</div>
   </div>`;
   return `<article id="oferta" class="sale" aria-label="Oferta da lista">
-    ${link?'':'<div class="draft">Prévia da oferta · Sem cobrança</div>'}
     ${buy()}
     ${catalog}${price()}${buy()}
     <div class="label">Recapitulando</div>
@@ -226,7 +222,7 @@ function sales(answers) {
     <div class="faq">${faq.map(([q,a])=>`<details><summary>${safety(q)}</summary><p>${safety(a)}</p></details>`).join('')}</div>
     ${price()}${buy()}
     <footer>Direto da Confecção · Imagens e exemplos ilustrativos${oferta.email?'<br>'+safety(oferta.email):''}</footer>
-    ${link?'':checkoutPreview(answers)}
+    ${link?'':checkoutUnavailable()}
   </article>`;
 }
 const saleAnchor = () => ['#oferta', '#expert'].includes(location.hash) ? location.hash : null;
@@ -243,9 +239,9 @@ function saveWatch() {
 function drawVideo(answers) {
   document.title='Lista Direto da Confecção | Apresentação';
   const anchor = saleAnchor();
-  // Permite revisar a oferta sem registrar a VSL como concluída apenas na simulação.
-  const draft = oferta.perfis.every(profile => !profile.checkout);
-  if (anchor && (completed || draft)) {
+  // Acesso direto para revisão enquanto não houver links de pagamento.
+  const semCheckout = oferta.perfis.every(profile => !profile.checkout);
+  if (anchor && (completed || semCheckout)) {
     document.title = 'Lista Direto da Confecção | Oferta';
     panel.innerHTML = sales(answers);
     panel.querySelector(anchor)?.scrollIntoView();

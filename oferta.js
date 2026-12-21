@@ -1,5 +1,5 @@
 // Use apenas os endereços dos seus checkouts.
-// Campos vazios mantêm a prévia sem pagamentos. Valores em reais, com vírgula.
+// Preencha os links para habilitar as vendas. Valores em reais, com vírgula.
 const oferta = {
   nome: 'Lista Direto da Confecção',
   pix: '57,90',
