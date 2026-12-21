@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Revisão do quiz | Direto da Confecção</title>
+<style>
+@font-face{font-family:Inter;src:url(./assets/inter.woff2) format('woff2');font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#f8f7f8;color:#211b1f;font:1rem Inter,Arial,sans-serif}
+main{max-width:924px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,390px);gap:clamp(24px,5vw,64px);padding:32px 20px;align-items:start}
+h1{font-size:1.7rem;letter-spacing:-.04em;margin:0 0 .6rem}
+p{line-height:1.45;margin:.5rem 0 1.15rem;color:#60575e}
+h2{font-size:1.25rem;margin:1.4rem 0 .65rem}
+a{color:#ba175c;text-underline-offset:3px}
+nav{display:grid;gap:4px;grid-template-columns:1fr 1fr}
+button,select{cursor:pointer;font:inherit;color:inherit;border-radius:9px}
+button{border:1px solid transparent;background:none;text-align:left;padding:.6rem .3rem;font-size:.92rem}
+button:hover{background:#f2ebef}
+button[aria-current=true]{background:#fce3ee;color:#a31550;font-weight:680}
+button span{color:#8e737f;font-size:.81rem;padding-right:6px;font-variant-numeric:tabular-nums}
+select{width:100%;padding:.7rem;border:1px solid #d7cdd3;background:white;margin-bottom:.8rem}
+.preview{position:sticky;top:16px}
+iframe{display:block;width:100%;height:clamp(550px,87svh,845px);border:1px solid #e2d9de;border-radius:20px;background:white;box-shadow:0 6px 30px #2516230c}
+.direct{display:block;text-align:center;padding:.8rem;font-size:.94rem}
+#hint{font-size:.94rem;min-height:4.6rem}
+#mobile{display:none}
+@media(min-width:736px) and (max-height:795px){
+main{padding-top:18px}h1{font-size:1.5rem}p{margin:.45rem 0 .7rem;font-size:.94rem}button{padding:.36rem .3rem}nav{gap:2px}h2{margin:.75rem 0 .2rem}#hint{min-height:0}select{margin-bottom:.48rem}
+}
+@media(max-width:735px){main{display:flex;flex-direction:column;max-width:450px;gap:4px;padding:16px 10px}main>*{width:100%}nav,h2,#hint,.intro{display:none}#mobile{display:block}h1{font-size:1.4rem}.preview{position:static}iframe{height:74svh}}
+</style>
+</head>
+<body><main>
+<div><h1>Revisão do quiz</h1>
+<p class="intro">Escolha uma tela para conferir o texto e as imagens. Você também pode responder ao quiz na prévia.</p>
+<select id="perfil" aria-label="Perfil"><option value="inicio">Quero começar</option><option value="revenda">Já vendo roupas</option></select>
+<select id="mobile" aria-label="Tela"></select><nav aria-label="Telas do quiz"></nav>
+<h2 id="title"></h2><p id="hint"></p>
+</div>
+<div class="preview"><iframe title="Quiz no formato de celular" id="frame"></iframe><a class="direct" target="_blank" rel="noopener" id="direct">Abrir esta tela em outra aba</a></div>
+</main>
+<script>
+const items=[
+['Abertura','A mesma mulher e o mesmo vestido aparecem em dois contextos. Os valores das etiquetas são exemplos.'],
+['Perfil','A primeira resposta define qual vídeo e checkout serão usados.'],
+['Fornecedor','A ilustração explica como a margem de um intermediário pode mudar o preço.'],
+['Preços','Três categorias com valores ilustrativos de fornecedor e fábrica.'],
+['Receios','O título muda para quem já tem estoque. Compare os dois perfis.'],
+['Compra direta','Exemplo de quantas peças cabem no mesmo orçamento, sem atribuir resultados às pessoas retratadas.'],
+['Vantagens','Pontos para negociar com a fábrica. As condições variam por empresa.'],
+['Modelos','Amostra visual de três categorias e seus preços ilustrativos.'],
+['Meta mensal','Escolha uma das quatro faixas de renda para mudar o cálculo seguinte.'],
+['Simulação','O acesso direto usa a meta de R$ 3.000. O cálculo considera R$ 25 de lucro por peça.'],
+['Margem','Pergunta de confirmação. A explicação complementar aparece para quem desconhecia a margem do fornecedor.'],
+['Apresentação','A expert aparece aqui pela primeira vez. A orientação muda conforme o perfil escolhido.'],
+['Lista de fábricas','A proposta é organizar os contatos por categoria de roupa.'],
+['Categorias','A montagem combina o envio das peças, o recebimento e os modelos.'],
+['WhatsApp','Primeiro bônus proposto. A conversa é um exemplo de atendimento.'],
+['Tendências','Seleção de modelos para testar com as clientes.'],
+['Álbum de fotos','Material proposto para divulgar as peças pelo celular.'],
+['Dez peças','Sugestão para montar o primeiro pedido.'],
+['Grupo de ofertas','Último bônus antes da apresentação.'],
+['VSL','A apresentação dura 4min12s. O botão Continuar aparece ao final do vídeo.'],
+['Oferta e checkout','Na prévia sem cobrança, você pode conferir os preços e simular o pedido diretamente.'],
+['Expert na oferta','Segundo retrato da guia, entre a garantia e as mensagens de WhatsApp.']
+];
+const nav=document.querySelector('nav'),perfil=document.querySelector('#perfil'),mobile=document.querySelector('#mobile'),frame=document.querySelector('#frame'),direct=document.querySelector('#direct');
+let current=0;
+function show(i,navigate=true){
+ current=i;
+ const path='./index.html?perfil='+perfil.value+(i===21?'#expert':i===20?'#oferta':'#tela-'+(i+1));
+ if(navigate)frame.src=path;
+ direct.href=path;mobile.value=String(i);
+ document.querySelector('#title').textContent=items[i][0];
+ document.querySelector('#hint').textContent=items[i][1];
+ Array.from(nav.children).forEach((b,n)=>b.setAttribute('aria-current',String(i===n)));
+}
+items.forEach(([name],i)=>{
+ const button=document.createElement('button');
+ const num=String(i+1).padStart(2,'0');
+ button.innerHTML='<span>'+num+'</span>'+name;
+ button.onclick=()=>show(i);
+ nav.append(button);mobile.add(new Option(num+' · '+name,i));
+});
+mobile.onchange=()=>show(Number(mobile.value));perfil.onchange=()=>show(current);
+frame.addEventListener('load',()=>{
+ try{
+   const win=frame.contentWindow;
+   const sync=()=>{const hash=win.location.hash;const i=hash==='#expert'?21:hash==='#oferta'?20:Number(hash.split('-')[1])-1;if(items[i])show(i,false)};
+   win.addEventListener('hashchange',sync);
+   const quiz=win.document.getElementById('quiz');
+   if(quiz) new MutationObserver(sync).observe(quiz,{childList:true});
+   sync();
+ }catch{}
+});
+show(0);
+</script></body></html>
