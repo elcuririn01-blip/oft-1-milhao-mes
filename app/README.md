@@ -12,3 +12,11 @@ Na raiz do repositório, execute `python -m http.server 8000` e abra http://loca
 ## Conferência
 
 Teste a busca por cidade e categoria, favoritos após recarregar, orçamento com frete, comparação, votação manual e exportação do álbum. Confira os destinos de contato antes de ativar a oferta.
+
+## Curadoria do atacado
+
+A ficha aponta a fonte comercial. Nos registros novos, `maker` indica que a fonte menciona fabricação própria ou identifica a marca como fabricante. Ausência desse campo significa que a origem precisa ser confirmada. Os registros com prefixo `go-` vêm da Loja Virtual 44, os de prefixo `br-` do Guia dos Fornecedores e os de prefixo `direto-` dos catálogos das próprias marcas.
+
+`low` e `high` indicam a referência anunciada em reais. Se só há um preço inicial, high é zero. Quando são iguais, veja na nota qual modelo ou kit tem esse valor. Os valores não incluem frete. O filtro de faixa completa requer um teto informado. `min` representa peças e `cost` representa o valor mínimo em reais.
+
+Os contatos são comerciais e públicos. Não foram feitas compras nem testes de atendimento por mensagem. Antes de indicar um pedido, reconfirme preço, modelo, estoque, titularidade do número e condições de envio.

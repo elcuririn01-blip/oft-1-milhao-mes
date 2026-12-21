@@ -915,3 +915,46 @@ details p {
     font-size: 10px;
   }
 }
+
+.range {
+  margin: 8px 0 0;
+  color: var(--wine);
+  font-size: 15px;
+}
+.origin {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.more {
+  margin: 24px auto;
+  display: flex;
+}
+.card .info > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+}
+.card .row {
+  margin-top: auto;
+}
+.card .range:last-of-type,
+.card .range:has(+ .row),
+.card .origin {
+  margin-bottom: 16px;
+}
+.filters label {
+  font-size: 14px;
+}
+@media (max-width: 520px) {
+  .filters label:has(#maker) {
+    grid-column: 1/-1;
+  }
+  .filters .link {
+    grid-column: 1/-1;
+    justify-content: center;
+  }
+}

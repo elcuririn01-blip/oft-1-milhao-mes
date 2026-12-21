@@ -68,7 +68,7 @@
     }
   };
   let saved = read('salvas', []),
-    filters = { q: '', cat: '', min: '', cpf: false, uf: '' },
+    filters = { q: '', cat: '', min: '', cpf: false, uf: '', price: '', maker: false, whatsapp: false },
     suggestion = '',
     timer,
     screenName,
@@ -130,10 +130,10 @@
   const minText = (f) =>
     f.id === '8.0'
       ? '6 CNPJ ou 12 CPF'
-      : (f.min ? f.min + ' peças' : '') + (f.cost ? (f.min ? ' ou ' : '') + rs(f.cost) : '') ||
-        'Consultar';
+      : (f.min ? f.min + (f.min === 1 ? ' peça' : ' peças') : '') +
+          (f.cost ? (f.min ? ' ou ' : '') + rs(f.cost) : '') || 'Consultar';
   const caution =
-    '<p class="notice">Condições consultadas nas páginas comerciais em 21/12/2026. Cada marca responde pelo próprio atendimento. Confirme o CNPJ, o destinatário do Pix, o estoque e o frete antes de pagar. Não testamos pedidos nem a qualidade das peças.</p>';
+    '<p class="notice">Preços de referência sem frete. Dados de sites comerciais e guias de atacado consultados em 21/12/2026. Cada marca responde pelo próprio atendimento. Confirme o CNPJ, o destinatário do Pix, o estoque e o frete antes de pagar. Não testamos pedidos nem a qualidade das peças.</p>';
   const fav = (f) =>
     '<button class="fav ' +
     (saved.includes(f.id) ? 'on' : '') +
@@ -146,6 +146,13 @@
     '">' +
     icon('salvas') +
     '</button>';
+  function band(f) {
+    return f.high === f.low
+      ? rs(f.low)
+      : f.high
+        ? rs(f.low) + ' a ' + rs(f.high)
+        : 'A partir de ' + rs(f.low);
+  }
   function cards(list) {
     return (
       '<div class="grid">' +
@@ -172,7 +179,13 @@
             '</p></div></div><div class="kind">' +
             f.tags.join(' · ') +
             (f.cpf ? ' · <b>Aceita CPF</b>' : '') +
-            '</div><div class="row"><span>Mínimo <b>' +
+            '</div><div class="range">' +
+            (f.low
+              ? '<b>' + band(f) + '</b>' + (f.id === 'direto-8' ? ' por peça no kit' : '')
+              : 'Preço sob consulta') +
+            '</div>' +
+            (f.maker ? '<div class="origin">Fabricação própria informada</div>' : '') +
+            '<div class="row"><span>Mínimo <b>' +
             minText(f) +
             '</b></span><button aria-label="Ver ' +
             f.name +
@@ -183,7 +196,7 @@
             '</button></div></article>',
         )
         .join('') ||
-        '<div class="empty"><h3>Nenhuma fábrica nesta seleção</h3><button class="btn alt" data-reset>Ver todas as fábricas</button></div>') +
+        '<div class="empty"><h3>Nenhum contato nesta seleção</h3><button class="btn alt" data-reset>Ver todos os contatos</button></div>') +
       '</div>'
     );
   }
@@ -201,16 +214,16 @@
     return (
       '<section class="hero"><img src="arara.webp" alt=""><h1>Encontre sua<br>confecção</h1><p>' +
       fabricas.length +
-      ' marcas para comprar direto no atacado</p>' +
+      ' marcas e confecções no atacado</p>' +
       search('', true) +
       '</section><div class="tools">' +
       Object.entries(shortcuts)
         .map(([k, n]) => '<a href="#' + k + '">' + icon(k) + n + '</a>')
         .join('') +
-      '</div><div class="head"><h2>Pedidos de 6 peças</h2><a class="link" href="#fabricas">Ver todas ' +
+      '</div><div class="head"><h2>Atacado a partir de R$ 8</h2><a class="link" href="#fabricas">Ver todas ' +
       icon('arrow') +
       '</a></div>' +
-      cards(['0.1', '12.0', '17.3'].map(get)) +
+      cards(['br-garota-dorme-bem', 'br-di-tavares-moda-feminina', 'direto-11'].map(get)) +
       '<div class="head"><h2>Ideias para a vitrine</h2><a class="link" href="#vitrine">Ver looks ' +
       icon('arrow') +
       '</a></div>' +
@@ -222,10 +235,10 @@
     let states = [...new Set(fabricas.map((f) => f.place.split(' · ')[1]).filter(Boolean))].sort();
     return (
       top(
-        only ? 'Fábricas salvas' : 'Lista de fábricas',
+        only ? 'Fábricas salvas' : 'Fábricas e atacadistas',
         only
           ? 'Os corações ficam guardados neste navegador.'
-          : 'Filtre por especialidade e confira como fazer o primeiro pedido.',
+          : 'A faixa é a anunciada pela marca ou pelo guia. O filtro de preço considera o início da faixa. Confirme o modelo e o valor pelo WhatsApp.',
       ) +
       (only && !saved.length
         ? '<div class="empty"><p>Toque no coração de uma fábrica para guardar aqui.</p><a class="btn" href="#fabricas">Explorar fábricas</a></div>'
@@ -237,7 +250,18 @@
           opts(states, filters.uf) +
           '</select><select id="min" aria-label="Pedido mínimo"><option value="">Pedido mínimo</option>' +
           opts(['Até 6 peças', 'Até 12 peças', 'Até R$ 300', 'Até R$ 500'], filters.min) +
-          '</select><label><input type="checkbox" id="cpf" ' +
+          '</select><select id="price" aria-label="Preço inicial"><option value="">Preço inicial</option>' +
+          opts(
+            ['Até R$ 10', 'Até R$ 15', 'Até R$ 20', 'Faixa toda até R$ 20', 'Sob consulta'],
+            filters.price,
+          ) +
+          '</select><label><input type="checkbox" id="maker" ' +
+          (filters.maker ? 'checked' : '') +
+          '>Fabricação própria</label>' +
+          '<label><input type="checkbox" id="whatsapp" ' +
+          (filters.whatsapp ? 'checked' : '') +
+          '>WhatsApp</label>' +
+          '<label><input type="checkbox" id="cpf" ' +
           (filters.cpf ? 'checked' : '') +
           '>Aceita CPF</label><button class="link" data-reset>Limpar filtros</button></div><div id="results"></div>' +
           caution)
@@ -255,13 +279,23 @@
     'Plus size': 'plus grande',
     Praia: 'biquíni maiô',
   };
-  function results() {
+  let limit = 24;
+  function results(more = false) {
+    if (!more) limit = 24;
     if (!$('#results')) return;
     const { q, cat, cpf, min, uf } = filters;
     let list = fabricas.filter(
       (f) =>
         (screenName !== 'salvas' || saved.includes(f.id)) &&
         (!cpf || f.cpf) &&
+        (!filters.maker || f.maker) &&
+        (!filters.whatsapp || f.wa) &&
+        (!filters.price ||
+          (filters.price === 'Sob consulta'
+            ? !f.low
+            : filters.price.startsWith('Faixa')
+              ? f.high && f.high <= 20
+              : f.low && f.low <= Number(filters.price.slice(-2)))) &&
         (!uf || f.place.endsWith('· ' + uf)) &&
         (!cat || f.tags.includes(cat)) &&
         (!min ||
@@ -276,15 +310,35 @@
             ).includes(word.length > 3 ? word.replace(/s$/, '') : word),
           ),
     );
+    list.sort(
+      (a, b) =>
+        (a.low || Infinity) - (b.low || Infinity) ||
+        Number(!!b.maker) - Number(!!a.maker) ||
+        a.name.localeCompare(b.name, 'pt-BR'),
+    );
     $('#results').innerHTML =
       '<p class="count" role="status">' +
       list.length +
-      (list.length === 1 ? ' fábrica' : ' fábricas') +
+      (list.length === 1 ? ' contato' : ' contatos') +
+      (list.some((f) => f.low) ? ' · Menor preço primeiro' : '') +
       '</p>' +
-      cards(list);
+      cards(list.slice(0, limit)) +
+      (list.length > limit
+        ? '<button class="btn alt more" data-more>Ver mais ' +
+          Math.min(24, list.length - limit) +
+          ' contatos</button>'
+        : '');
   }
   function factory(f) {
-    let q = suggestion || 'Quais modelos estão disponíveis para pronta entrega?';
+    let q =
+      suggestion ||
+      (f.low
+        ? 'Vi a referência de ' +
+          band(f) +
+          (f.id === 'direto-8' ? ' por peça no kit' : '') +
+          '. Quais modelos estão disponíveis nessa faixa hoje?'
+        : 'Quais são as peças mais baratas disponíveis hoje?');
+    if (!f.maker) q += ' Quais são de fabricação própria?';
     const msg =
       'Olá, ' +
       f.name +
@@ -304,7 +358,9 @@
         ' • ' +
         f.tags.join(' · ') +
         '</p>' +
+        (f.low ? detail(f.id === 'direto-8' ? 'Por peça no kit' : 'Preço anunciado', band(f)) : '') +
         detail('Pedido mínimo', minText(f)) +
+        detail('Fabricação própria', f.maker ? 'Informada na fonte' : 'A confirmar') +
         detail('Compra com CPF', f.cpf ? 'Aceita' : 'Confirmar com a marca') +
         (numeric ? detail('WhatsApp', f.wa.replace(/^(..)(.....)(....)$/, '($1) $2-$3')) : '') +
         '<p>' +
@@ -320,7 +376,16 @@
         '">' +
         (saved.includes(f.id) ? 'Remover das salvas' : 'Salvar fábrica') +
         '</button></div>' +
-        external(f.url, 'Consultar fonte da marca', 'foot') +
+        external(
+          f.url,
+          f.id.startsWith('br-')
+            ? 'Ver no Guia dos Fornecedores'
+            : f.id.startsWith('go-')
+              ? 'Ver na Loja Virtual 44'
+              : 'Consultar site da marca',
+          'foot',
+        ) +
+        (f.ig ? external(f.ig, 'Instagram da loja', 'foot') : '') +
         caution,
     );
   }
@@ -883,7 +948,7 @@
     if ($('#winner')) calculate();
   }
   function reset() {
-    filters = { q: '', cat: '', min: '', cpf: false, uf: '' };
+    filters = { q: '', cat: '', min: '', cpf: false, uf: '', price: '', maker: false, whatsapp: false };
     suggestion = '';
   }
   document.addEventListener('input', (e) => {
@@ -919,6 +984,11 @@
     if (d.go) {
       modal.close();
       location.hash = d.go;
+    }
+    if ('more' in d) {
+      limit += 24;
+      results(true);
+      $('.grid article:nth-child(' + (limit - 23) + ') .link')?.focus({ preventScroll: true });
     }
     if (d.fab) factory(get(d.fab));
     if (d.save) {
