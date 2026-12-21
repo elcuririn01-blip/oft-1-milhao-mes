@@ -20,3 +20,11 @@ A ficha aponta a fonte comercial. Nos registros novos, `maker` indica que a font
 `low` e `high` indicam a referência anunciada em reais. Se só há um preço inicial, high é zero. Quando são iguais, veja na nota qual modelo ou kit tem esse valor. Os valores não incluem frete. O filtro de faixa completa requer um teto informado. `min` representa peças e `cost` representa o valor mínimo em reais.
 
 Os contatos são comerciais e públicos. Não foram feitas compras nem testes de atendimento por mensagem. Antes de indicar um pedido, reconfirme preço, modelo, estoque, titularidade do número e condições de envio.
+
+## Seleção até R$ 20
+
+Abra `/app/#ate20` para combinar os critérios de fabricação informada, WhatsApp e pelo menos um preço anunciado até R$ 20. Cada resultado é uma referência comercial, não uma garantia de preço vigente, origem fabril de cada SKU ou entrega. A nota indica condições de lote, promoção ou kit quando disponíveis. Consulte o catálogo antes de fechar.
+
+- `wa` contém um contato direto. `via: true` identifica os anúncios da Feira de Santa Cruz em que o portal aponta o fabricante e oferece contato por WhatsApp mediante formulário. Não inserir o telefone da feira no lugar do contato do fabricante. O filtro de número direto exclui esses anúncios.
+- `url` aponta para o anúncio, catálogo ou guia e `proof`, quando presente, dá uma segunda fonte para a fabricação ou condições de revenda.
+- Conferir a paginação com e sem filtros. A cada clique, os cartões anteriores permanecem no documento e o primeiro novo cartão recebe o foco. O último lote pode conter menos de 24 fichas.

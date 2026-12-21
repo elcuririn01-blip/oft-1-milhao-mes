@@ -68,7 +68,17 @@
     }
   };
   let saved = read('salvas', []),
-    filters = { q: '', cat: '', min: '', cpf: false, uf: '', price: '', maker: false, whatsapp: false },
+    filters = {
+      q: '',
+      cat: '',
+      min: '',
+      cpf: false,
+      uf: '',
+      price: '',
+      maker: false,
+      whatsapp: false,
+      direct: false,
+    },
     suggestion = '',
     timer,
     screenName,
@@ -184,7 +194,13 @@
               ? '<b>' + band(f) + '</b>' + (f.id === 'direto-8' ? ' por peça no kit' : '')
               : 'Preço sob consulta') +
             '</div>' +
-            (f.maker ? '<div class="origin">Fabricação própria informada</div>' : '') +
+            (f.maker
+              ? '<div class="origin">' +
+                (f.via
+                  ? 'Fabricante na feira · WhatsApp via formulário'
+                  : 'Fabricação própria informada · WhatsApp direto') +
+                '</div>'
+              : '') +
             '<div class="row"><span>Mínimo <b>' +
             minText(f) +
             '</b></span><button aria-label="Ver ' +
@@ -220,10 +236,10 @@
       Object.entries(shortcuts)
         .map(([k, n]) => '<a href="#' + k + '">' + icon(k) + n + '</a>')
         .join('') +
-      '</div><div class="head"><h2>Atacado a partir de R$ 8</h2><a class="link" href="#fabricas">Ver todas ' +
+      '</div><div class="head"><h2>Achados até R$ 20</h2><button type="button" class="link" data-budgetlist>Ver seleção ' +
       icon('arrow') +
-      '</a></div>' +
-      cards(['br-garota-dorme-bem', 'br-di-tavares-moda-feminina', 'direto-11'].map(get)) +
+      '</button></div>' +
+      cards(['loja-beamodas', 'loja-joolylingerie', 'direto-11'].map(get)) +
       '<div class="head"><h2>Ideias para a vitrine</h2><a class="link" href="#vitrine">Ver looks ' +
       icon('arrow') +
       '</a></div>' +
@@ -231,6 +247,7 @@
       caution
     );
   }
+  const picks = fabricas.filter((f) => f.maker && (f.wa || f.via) && f.low > 0 && f.low <= 20);
   function directory(only) {
     let states = [...new Set(fabricas.map((f) => f.place.split(' · ')[1]).filter(Boolean))].sort();
     return (
@@ -238,11 +255,20 @@
         only ? 'Fábricas salvas' : 'Fábricas e atacadistas',
         only
           ? 'Os corações ficam guardados neste navegador.'
-          : 'A faixa é a anunciada pela marca ou pelo guia. O filtro de preço considera o início da faixa. Confirme o modelo e o valor pelo WhatsApp.',
+          : 'O preço inicial pode depender do modelo, do lote ou do Pix. Confira a ficha antes de comprar.',
       ) +
       (only && !saved.length
         ? '<div class="empty"><p>Toque no coração de uma fábrica para guardar aqui.</p><a class="btn" href="#fabricas">Explorar fábricas</a></div>'
-        : '<div class="filters">' +
+        : (only
+            ? ''
+            : '<div class="finds"><div><strong>' +
+              picks.length +
+              ' fábricas com peças até R$ 20</strong><p>' +
+              picks.filter((f) => f.wa).length +
+              ' com WhatsApp direto · ' +
+              picks.filter((f) => f.via).length +
+              ' pelo formulário da feira</p></div><button class="btn" type="button" data-budgetlist>Ver seleção</button></div>') +
+          '<div class="filters">' +
           search(filters.q) +
           '<select id="cat" aria-label="Categoria"><option value="">Categorias</option>' +
           opts(tags, filters.cat) +
@@ -261,6 +287,9 @@
           '<label><input type="checkbox" id="whatsapp" ' +
           (filters.whatsapp ? 'checked' : '') +
           '>WhatsApp</label>' +
+          '<label><input type="checkbox" id="direct" ' +
+          (filters.direct ? 'checked' : '') +
+          '>Só número direto</label>' +
           '<label><input type="checkbox" id="cpf" ' +
           (filters.cpf ? 'checked' : '') +
           '>Aceita CPF</label><button class="link" data-reset>Limpar filtros</button></div><div id="results"></div>' +
@@ -289,7 +318,8 @@
         (screenName !== 'salvas' || saved.includes(f.id)) &&
         (!cpf || f.cpf) &&
         (!filters.maker || f.maker) &&
-        (!filters.whatsapp || f.wa) &&
+        (!filters.whatsapp || f.wa || f.via) &&
+        (!filters.direct || f.wa) &&
         (!filters.price ||
           (filters.price === 'Sob consulta'
             ? !f.low
@@ -316,18 +346,39 @@
         Number(!!b.maker) - Number(!!a.maker) ||
         a.name.localeCompare(b.name, 'pt-BR'),
     );
-    $('#results').innerHTML =
-      '<p class="count" role="status">' +
+    const root = $('#results');
+    if (!more) {
+      root.innerHTML =
+        '<p class="count" role="status"></p>' +
+        cards(list.slice(0, limit)) +
+        '<div class="next-page"></div>';
+    }
+    const grid = root.querySelector('.grid');
+    const previous = grid.childElementCount;
+    if (more) {
+      const batch = document.createElement('template');
+      batch.innerHTML = cards(list.slice(previous, limit));
+      grid.append(...batch.content.firstElementChild.children);
+    }
+    const shown = Math.min(limit, list.length);
+    root.querySelector('.count').textContent =
+      shown +
+      ' de ' +
       list.length +
       (list.length === 1 ? ' contato' : ' contatos') +
-      (list.some((f) => f.low) ? ' · Menor preço primeiro' : '') +
-      '</p>' +
-      cards(list.slice(0, limit)) +
-      (list.length > limit
-        ? '<button class="btn alt more" data-more>Ver mais ' +
+      (list.some((f) => f.low) ? ' · Menor preço primeiro' : '');
+    root.querySelector('.next-page').innerHTML =
+      list.length > limit
+        ? '<button type="button" class="btn alt more" data-more>Ver mais ' +
           Math.min(24, list.length - limit) +
           ' contatos</button>'
-        : '');
+        : '';
+    if (more) {
+      const first = grid.children[previous];
+      first.querySelector('.link').focus({ preventScroll: true });
+      first.scrollIntoView({ block: 'start', behavior: 'instant' });
+      toast('Mostrando ' + shown + ' de ' + list.length + ' contatos');
+    }
   }
   function factory(f) {
     let q =
@@ -360,7 +411,11 @@
         '</p>' +
         (f.low ? detail(f.id === 'direto-8' ? 'Por peça no kit' : 'Preço anunciado', band(f)) : '') +
         detail('Pedido mínimo', minText(f)) +
-        detail('Fabricação própria', f.maker ? 'Informada na fonte' : 'A confirmar') +
+        detail(
+          'Fabricação própria',
+          f.via ? 'Segundo a feira' : f.maker ? 'Informada na fonte' : 'A confirmar',
+        ) +
+        (f.via ? detail('WhatsApp', 'Via formulário da feira') : '') +
         detail('Compra com CPF', f.cpf ? 'Aceita' : 'Confirmar com a marca') +
         (numeric ? detail('WhatsApp', f.wa.replace(/^(..)(.....)(....)$/, '($1) $2-$3')) : '') +
         '<p>' +
@@ -370,21 +425,29 @@
         '</div><div class="actions"><button class="btn alt" data-copy="msg">' +
         icon('copy') +
         ' Copiar</button>' +
-        external(contact, f.wa ? 'Abrir WhatsApp' : 'Solicitar no site') +
+        external(
+          contact,
+          f.via ? 'Abrir anúncio na feira' : f.wa ? 'Abrir WhatsApp' : 'Solicitar no site',
+        ) +
         '</div><div class="actions"><button class="btn alt" data-go="contas">Comparar preços</button><button class="btn alt" data-save="' +
         f.id +
         '">' +
         (saved.includes(f.id) ? 'Remover das salvas' : 'Salvar fábrica') +
         '</button></div>' +
-        external(
-          f.url,
-          f.id.startsWith('br-')
-            ? 'Ver no Guia dos Fornecedores'
-            : f.id.startsWith('go-')
-              ? 'Ver na Loja Virtual 44'
-              : 'Consultar site da marca',
-          'foot',
-        ) +
+        (f.via
+          ? ''
+          : external(
+              f.url,
+              f.id.startsWith('br-')
+                ? 'Ver no Guia dos Fornecedores'
+                : f.id.startsWith('go-')
+                  ? 'Ver na Loja Virtual 44'
+                  : 'Consultar site da marca',
+              'foot',
+            )) +
+        (f.proof && f.proof !== f.url
+          ? external(f.proof, 'Consultar fabricação e atacado', 'foot')
+          : '') +
         (f.ig ? external(f.ig, 'Instagram da loja', 'foot') : '') +
         caution,
     );
@@ -895,7 +958,7 @@
                 : 'message/' + f.wa),
             'WhatsApp da ' + f.name,
           )
-        : external(f.url, 'Contato no site da ' + f.name);
+        : external(f.url, f.via ? 'WhatsApp via formulário da feira' : 'Contato no site da ' + f.name);
     }
     $('#chosen').onchange = contactFor;
     contactFor();
@@ -914,6 +977,11 @@
       consultoria: advice,
     };
     screenName = location.hash.slice(1);
+    if (screenName === 'ate20') {
+      reset();
+      Object.assign(filters, { maker: true, whatsapp: true, price: 'Até R$ 20' });
+      screenName = 'fabricas';
+    }
     if (!Object.hasOwn(pages, screenName)) screenName = 'inicio';
     document.title = (nav[screenName] || shortcuts[screenName]) + ' | Direto da Confecção';
     $('nav').innerHTML = Object.entries(nav)
@@ -948,7 +1016,17 @@
     if ($('#winner')) calculate();
   }
   function reset() {
-    filters = { q: '', cat: '', min: '', cpf: false, uf: '', price: '', maker: false, whatsapp: false };
+    filters = {
+      q: '',
+      cat: '',
+      min: '',
+      cpf: false,
+      uf: '',
+      price: '',
+      maker: false,
+      whatsapp: false,
+      direct: false,
+    };
     suggestion = '';
   }
   document.addEventListener('input', (e) => {
@@ -960,6 +1038,7 @@
     }
     if (el.id === 'topic') planner();
     if (el.closest('.filters')) {
+      if (location.hash === '#ate20') history.replaceState(null, '', '#fabricas');
       filters[el.id === 'term' ? 'q' : el.id] = el.type === 'checkbox' ? el.checked : el.value;
       suggestion = '';
       results();
@@ -985,10 +1064,20 @@
       modal.close();
       location.hash = d.go;
     }
+    if ('budgetlist' in d) {
+      reset();
+      filters.maker = true;
+      filters.whatsapp = true;
+      filters.price = 'Até R$ 20';
+      if (location.hash !== '#ate20') history.pushState(null, '', '#ate20');
+      render();
+      return;
+    }
     if ('more' in d) {
+      e.preventDefault();
       limit += 24;
       results(true);
-      $('.grid article:nth-child(' + (limit - 23) + ') .link')?.focus({ preventScroll: true });
+      return;
     }
     if (d.fab) factory(get(d.fab));
     if (d.save) {
@@ -1007,6 +1096,7 @@
     }
     if ('reset' in d) {
       reset();
+      if (location.hash === '#ate20') history.replaceState(null, '', '#fabricas');
       if (screenName === 'salvas' && !saved.length) location.hash = 'fabricas';
       else render();
     }
