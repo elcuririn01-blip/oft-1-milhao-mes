@@ -9,8 +9,8 @@ const oferta = {
   entrega: 'Acesso pelo WhatsApp após a confirmação do pagamento',
   email: '',
   perfis: [
-    { nome: 'Já vendo roupas', checkout: '' },
-    { nome: 'Quero começar', checkout: '' }
+    { nome: 'Já vendo roupas', checkout: 'https://pay.wiapy.com/bCnvtwfSZci' },
+    { nome: 'Quero começar', checkout: 'https://pay.wiapy.com/bCnvtwfSZci' }
   ],
   adicionais: [
     { nome: 'Calculadora de preço por peça', preco: 'XX' },
