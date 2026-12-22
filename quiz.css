@@ -20,6 +20,8 @@ small{display:block;font-size:.8125rem;line-height:1.4;color:#675f66;margin-top:
 .label{align-self:center;color:#fff;font-size:.95rem;background:var(--pink);text-transform:uppercase;padding:.16rem .4rem;font-weight:750;line-height:1.15;margin-bottom:-.54rem}
 .action{padding:0 0 7px;margin-top:1rem}
 .cta{width:100%;display:flex;align-items:center;justify-content:center;gap:.62rem;background:var(--pink);color:white;min-height:3.625rem;padding:.95rem .7rem;text-transform:uppercase;font-weight:660;font-size:1rem;border-radius:16px;box-shadow:0 7px 0 var(--deep);transition:transform .15s,box-shadow .15s,background .15s}
+a[data-buy]{text-decoration:none;touch-action:manipulation}
+a[data-buy]:focus-visible{outline:3px solid #98184e;outline-offset:4px}
 .cta svg{flex-shrink:0}
 @media(hover:hover){.cta:hover{background:#ec2c7e;transform:translateY(-1px);box-shadow:0 8px 0 var(--deep)}.choice:hover{background:#ffdeed;border-color:var(--pink)}}
 .cta:active{box-shadow:0 2px 0 var(--deep);transform:translateY(5px)}

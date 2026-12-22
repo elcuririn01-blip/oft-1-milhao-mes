@@ -85,7 +85,7 @@ const steps = [
     body: '<div class="orders">' + ['pedido','blusas'].map((id,i) =>
       `<figure>${photo(id,'Caixa de roupas recebida em casa')}<figcaption>${i ? 'Direto da fábrica':'Com fornecedor'}</figcaption><b>${i?'10 peças a R$ 15':'5 peças a R$ 30'}</b></figure>`).join('') + '</div>' +
       '<p>Com os mesmos <b>R$ 150</b>, você levaria <strong>o dobro de peças</strong> pra revender.</p><small>Exemplo ilustrativo, sem frete.</small>',
-    cta: 'Também quero comprar assim 🙏🏽'
+    cta: 'Também quero economizar assim 🙏🏽'
   },
   {
     title: '<strong>Veja as vantagens</strong> de comprar roupas direto da fábrica 👇🏽',
@@ -161,7 +161,7 @@ function checkoutLink(answers) {
     const dest = new URL(address);
     if (dest.protocol !== 'https:') return '';
     for (const [key,value] of new URLSearchParams(location.search)) {
-      if (/^(utm_(source|medium|campaign|term|content|id)|src|sck)$/.test(key)) dest.searchParams.set(key,value);
+      if (/^(utm_(source|medium|campaign|term|content|id)|src|sck|fbclid|gclid|gbraid|wbraid|ttclid|msclkid)$/.test(key)) dest.searchParams.set(key,value);
     }
     return dest.href;
   } catch {return '';}
@@ -185,7 +185,9 @@ function checkoutUnavailable() {
 function sales(answers) {
   const link = checkoutLink(answers);
   const buy = (stripe=true) => `<div class="purchase">
-    <button type="button" data-buy class="cta">Quero minha lista de fábricas ✅</button>
+    ${link
+      ? `<a href="${safety(link)}" data-buy class="cta wiapy-checkout">Quero minha lista de fábricas ✅</a>`
+      : '<button type="button" data-buy class="cta">Quero minha lista de fábricas ✅</button>'}
     ${stripe?`<p>${oferta.garantiaDias} dias de garantia · Acesso pelo WhatsApp</p>`:''}</div>`;
   const catalog = `<div class="kit" aria-label="Lista e catálogo digital">
     <div class="guide">${photo('oficina','')}<b>Lista Direto<br>da Confecção</b><span>Guia de fábricas</span></div>
@@ -477,9 +479,7 @@ panel.addEventListener('click', event => {
     return;
   }
   if (button?.hasAttribute('data-buy')) {
-    const url = checkoutLink(state.answers);
-    if (url) location.assign(url);
-    else panel.querySelector('dialog').showModal();
+    panel.querySelector('dialog')?.showModal();
     return;
   }
   if (!button || busy || state.index >= steps.length - 1) return;

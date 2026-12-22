@@ -10,6 +10,23 @@
   <link rel="preload" href="./assets/inter.woff2" as="font" crossorigin>
   <link rel="preload" href="./assets/abertura.webp" as="image">
   <link rel="stylesheet" href="./quiz.css">
+  <script>
+    // A revisão abre o quiz em iframe ou com perfil e tela predefinidos.
+    if (window.self === window.top && location.protocol === 'https:' &&
+        !(new URLSearchParams(location.search).has('perfil') && /^#(tela-\d+|oferta|expert)$/.test(location.hash))) {
+      window.pixelId = '6b2a67423f0ed229088353c4';
+      for (const path of ['utms/latest.js', 'pixel/pixel.js']) {
+        const tag = document.createElement('script');
+        tag.src = 'https://cdn.utmify.com.br/scripts/' + path;
+        tag.async = tag.defer = true;
+        if (path === 'utms/latest.js') {
+          tag.setAttribute('data-utmify-prevent-xcod-sck', '');
+          tag.setAttribute('data-utmify-prevent-subids', '');
+        }
+        document.head.appendChild(tag);
+      }
+    }
+  </script>
   <script src="./oferta.js" defer></script>
   <script src="./quiz.js" defer></script>
 </head>
